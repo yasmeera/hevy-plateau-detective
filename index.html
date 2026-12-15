@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateau Detective — find the lift that's quietly stuck</title>
+<meta name="description" content="Deterministic training analytics for Hevy: plateau detection with evidence, push/pull/legs balance, consistency patterns, and one specific next-session recipe.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">🕵️ Plateau Detective · for Hevy</p>
+    <h1>Your log already knows<br>why you're stuck.</h1>
+    <p class="sub">No AI chat, no vibes. Plateau Detective reads your workout history,
+      finds the lifts that stopped moving, the muscles you forgot, and the weekday
+      you keep skipping — then writes your next session from your own numbers.
+      Every claim shows its evidence.</p>
+    <div class="hero-actions">
+      <span class="badge badge-demo" id="mode-badge">Demo mode · sample lifter, 12 weeks</span>
+      <button class="btn btn-ghost" id="connect-btn" type="button">Connect Hevy</button>
+    </div>
+    <p class="connect-note" id="connect-note" hidden>
+      Our Hevy OAuth app is registered with read-only scopes (read-workout,
+      read-routine, read-exercise) and the connection is verified against a
+      real account. Public sign-in opens once Hevy's integration review
+      clears and our token-exchange backend is live — exchanging the
+      authorization code needs the client secret, which must never ship in
+      browser code. Until then, explore the full analysis below on sample
+      data: it runs the exact same code your real history will.
+    </p>
+  </div>
+</header>
+
+<main class="wrap" id="app" aria-live="polite">
+  <p class="loading">Reading the evidence…</p>
+</main>
+
+<footer class="wrap foot">
+  <p>Plateau Detective · deterministic analytics (Epley e1RM, volume, recency,
+     consistency) · read-only by design · demo data is fictional.</p>
+</footer>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

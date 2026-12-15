@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateau Detective — Hevy connection</title>
+<meta name="description" content="OAuth callback landing page for Plateau Detective's Hevy connection.">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">🕵️ Plateau Detective · for Hevy</p>
+    <h1 id="status-title">Checking the connection…</h1>
+    <p class="sub" id="status-detail">
+      This page is where Hevy sends you back after you approve Plateau
+      Detective's read-only access (read-workout, read-routine, read-exercise).
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-ghost" href="../">← Back to Plateau Detective</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>How the connection works</h2>
+    <p class="lede">
+      Hevy returns a one-time authorization code to this page. Turning that
+      code into an access token requires the app's client secret, which must
+      never live in browser code — so the exchange happens on a small backend,
+      not here. This static page deliberately does not store, display, or
+      forward the code; it only confirms whether Hevy sent one back.
+    </p>
+    <p class="lede">
+      Until the token-exchange backend is live and Hevy's integration review
+      clears, the demo on the home page runs the full analysis on sample data —
+      the exact same code your real history will use.
+    </p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Plateau Detective · read-only by design · no tokens are stored in your browser.</p>
+</footer>
+
+<script>
+  // Read only whether a code/error came back. Never render, store, or log
+  // the code itself, and scrub it from the address bar immediately.
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var hasCode = params.has('code');
+    var error = params.get('error');
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    var title = document.getElementById('status-title');
+    var detail = document.getElementById('status-detail');
+    if (error) {
+      title.textContent = 'Connection not completed';
+      detail.textContent = 'Hevy reported that the approval was cancelled or ' +
+        'could not be completed. Nothing was connected and no data was read. ' +
+        'You can try again from the home page, or explore the demo meanwhile.';
+    } else if (hasCode) {
+      title.textContent = 'Hevy approved the connection ✓';
+      detail.textContent = 'Hevy sent back an authorization code. The final ' +
+        'step — exchanging it for an access token — runs on our backend ' +
+        '(it needs the client secret, which never ships to browsers). ' +
+        'That backend is being wired up; the demo below already shows the ' +
+        'full analysis.';
+    } else {
+      title.textContent = 'Nothing to connect yet';
+      detail.textContent = 'This page is the landing spot after approving ' +
+        'Plateau Detective in Hevy. No approval arrived with this visit, ' +
+        'so nothing was connected. Head back to the home page to explore ' +
+        'the demo.';
+    }
+  })();
+</script>
+</body>
+</html>

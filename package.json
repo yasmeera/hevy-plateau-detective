@@ -1,0 +1,1 @@
+{"description":"Deterministic training analytics for Hevy: plateau detection with evidence, push/pull/legs balance, consistency patterns, one specific next-session recipe. Zero dependencies.","name":"plateau-detective","private":true,"scripts":{"dev":"python3 -m http.server 5173","test":"node test/analytics.test.js"},"type":"module","version":"0.1.0"}
