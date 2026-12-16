@@ -22,60 +22,59 @@
   </div>
 </header>
 
-<main class="wrap">
-  <section>
-    <h2>How the connection works</h2>
-    <p class="lede">
-      Hevy returns a one-time authorization code to this page. Turning that
-      code into an access token requires the app's client secret, which must
-      never live in browser code — so the exchange happens on a small backend,
-      not here. This static page deliberately does not store, display, or
-      forward the code; it only confirms whether Hevy sent one back.
-    </p>
-    <p class="lede">
-      Until the token-exchange backend is live and Hevy's integration review
-      clears, the demo on the home page runs the full analysis on sample data —
-      the exact same code your real history will use.
-    </p>
-  </section>
-</main>
-
 <footer class="wrap foot">
-  <p>Plateau Detective · read-only by design · no tokens are stored in your browser.</p>
+  <p>Plateau Detective · read-only by design · the access token lives only
+     in this tab's session storage and is never sent anywhere except
+     Hevy's own API.</p>
 </footer>
 
-<script>
-  // Read only whether a code/error came back. Never render, store, or log
-  // the code itself, and scrub it from the address bar immediately.
-  (function () {
-    var params = new URLSearchParams(window.location.search);
-    var hasCode = params.has('code');
-    var error = params.get('error');
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
-    var title = document.getElementById('status-title');
-    var detail = document.getElementById('status-detail');
-    if (error) {
-      title.textContent = 'Connection not completed';
-      detail.textContent = 'Hevy reported that the approval was cancelled or ' +
-        'could not be completed. Nothing was connected and no data was read. ' +
-        'You can try again from the home page, or explore the demo meanwhile.';
-    } else if (hasCode) {
-      title.textContent = 'Hevy approved the connection ✓';
-      detail.textContent = 'Hevy sent back an authorization code. The final ' +
-        'step — exchanging it for an access token — runs on our backend ' +
-        '(it needs the client secret, which never ships to browsers). ' +
-        'That backend is being wired up; the demo below already shows the ' +
-        'full analysis.';
-    } else {
-      title.textContent = 'Nothing to connect yet';
-      detail.textContent = 'This page is the landing spot after approving ' +
-        'Plateau Detective in Hevy. No approval arrived with this visit, ' +
-        'so nothing was connected. Head back to the home page to explore ' +
-        'the demo.';
-    }
-  })();
+<script type="module">
+  // The authorization code is exchanged through our token backend (the
+  // client secret never reaches the browser), scrubbed from the address
+  // bar immediately, and never rendered, stored, or logged.
+  import { completeConnect } from '../src/hevy-adapter.js';
+  import { connectConfigured } from '../src/config.js';
+
+  const title = document.getElementById('status-title');
+  const detail = document.getElementById('status-detail');
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const state = params.get('state');
+  const error = params.get('error');
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+
+  if (error) {
+    title.textContent = 'Connection not completed';
+    detail.textContent = 'Hevy reported that the approval was cancelled or ' +
+      'could not be completed. Nothing was connected and no data was read. ' +
+      'You can try again from the home page, or explore the demo meanwhile.';
+  } else if (!code) {
+    title.textContent = 'Nothing to connect yet';
+    detail.textContent = 'This page is the landing spot after approving ' +
+      'Plateau Detective in Hevy. No approval arrived with this visit, ' +
+      'so nothing was connected. Head back to the home page to explore ' +
+      'the demo.';
+  } else if (!connectConfigured()) {
+    title.textContent = 'Hevy approved the connection ✓';
+    detail.textContent = 'Hevy sent back an authorization code, but the ' +
+      'token-exchange backend is not wired up yet, so the connection ' +
+      'cannot finish. The demo on the home page already shows the full ' +
+      'analysis.';
+  } else {
+    title.textContent = 'Connecting…';
+    detail.textContent = 'Exchanging the approval with Hevy and reading ' +
+      'your workout history (read-only).';
+    completeConnect(code, state)
+      .then(() => { window.location.assign('../?connected=1'); })
+      .catch(() => {
+        title.textContent = 'Connection failed';
+        detail.textContent = 'The approval could not be exchanged — it may ' +
+          'have expired or already been used. Nothing was stored. Please ' +
+          'try Connect Hevy again from the home page.';
+      });
+  }
 </script>
 </body>
 </html>

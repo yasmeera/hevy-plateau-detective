@@ -3,6 +3,7 @@
 
 import { analyze } from './analytics.js';
 import { demoAdapter } from './demo-data.js';
+import { startConnect, storedToken, fetchHevyData } from './hevy-adapter.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const fmt = (n, digits = 1) => Number(n).toFixed(digits);
@@ -132,19 +133,46 @@ function recipePanel(recipe) {
   </div>`;
 }
 
+async function loadData() {
+  const badge = document.getElementById('mode-badge');
+  const token = storedToken();
+  if (token) {
+    try {
+      const { workouts, catalog } = await fetchHevyData(token);
+      // Too little history to analyse honestly: keep the demo, say why.
+      if (workouts.length >= 8) {
+        badge.textContent = `Your Hevy data · ${workouts.length} workouts`;
+        return { workouts, catalog, referenceDate: undefined };
+      }
+      badge.textContent =
+        `Connected, but only ${workouts.length} workouts so far — ` +
+        'showing the demo until there is enough history to analyse';
+    } catch {
+      badge.textContent =
+        'Hevy session expired — showing demo; tap Connect Hevy to reconnect';
+    }
+  }
+  return {
+    workouts: await demoAdapter.getWorkouts(),
+    catalog: demoAdapter.catalog,
+    referenceDate: demoAdapter.referenceDate,
+  };
+}
+
 async function main() {
-  const workouts = await demoAdapter.getWorkouts();
-  const result = analyze(workouts, demoAdapter.catalog,
-    { referenceDate: demoAdapter.referenceDate });
-  const stalest = result.recency[0];
-  const weak = result.consistency.weakestWeekday;
+  const { workouts, catalog, referenceDate } = await loadData();
+  const result = analyze(workouts, catalog, { referenceDate });
+  const stalest = result.recency[0] || { daysAgo: 0, muscle: '—' };
+  const weak = result.consistency.weakestWeekday || { day: 1 };
 
   document.getElementById('app').innerHTML = `
     <div class="cards">
       <div class="card"><div class="num">${result.workoutCount}</div>
-        <div class="label">workouts analysed (12 weeks)</div></div>
+        <div class="label">workouts analysed</div></div>
       <div class="card warn"><div class="num">${result.plateaus.length}</div>
-        <div class="label">lifts plateaued: ${result.plateaus.map((p) => esc(p.title)).join(', ')}</div></div>
+        <div class="label">lifts plateaued${result.plateaus.length
+          ? ': ' + result.plateaus.map((p) => esc(p.title)).join(', ')
+          : ' — nothing stuck right now'}</div></div>
       <div class="card warn"><div class="num">${stalest.daysAgo} days</div>
         <div class="label">since ${esc(stalest.muscle)} were trained</div></div>
       <div class="card"><div class="num">${fmt(result.consistency.workoutsPerWeek)}/wk</div>
@@ -155,7 +183,11 @@ async function main() {
       <h2>1 · The stuck lifts</h2>
       <p class="lede">A plateau is 4+ sessions where estimated 1RM (Epley formula
         on the top set) moves less than 2.5% net. Progressing lifts are not flagged.</p>
-      ${result.plateaus.map((p) => plateauPanel(p, result.histories)).join('')}
+      ${result.plateaus.length
+        ? result.plateaus.map((p) => plateauPanel(p, result.histories)).join('')
+        : '<div class="panel"><p class="note">No lift meets the plateau ' +
+          'bar in this history — everything tracked is still moving, or ' +
+          'has not been trained often enough to judge.</p></div>'}
     </section>
 
     <section>
@@ -184,7 +216,10 @@ async function main() {
 }
 
 document.getElementById('connect-btn').addEventListener('click', () => {
-  document.getElementById('connect-note').hidden = false;
+  // Configured: go to Hevy's consent screen. Not yet: explain the status.
+  if (!startConnect()) {
+    document.getElementById('connect-note').hidden = false;
+  }
 });
 
 main().catch((err) => {

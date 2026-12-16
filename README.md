@@ -9,10 +9,12 @@ own numbers, what is stuck, what is neglected, and what to do next session.
 <https://yasmeera.github.io/hevy-plateau-detective/>. Runs fully on sample
 data so anyone can see the complete analysis in under a minute. The Hevy
 OAuth app "Plateau Detective" is registered (Development mode, read-only
-scopes) and the connection has been verified against a real Hevy account;
-public sign-in still needs Hevy's integration review plus a small backend
-for the token exchange (see below). Submission window:
-16 Dec 2026 – 17 Jan 2027.
+scopes) and the connection has been verified against a real Hevy account.
+The token-exchange backend and the real workouts adapter are built
+(16 Dec 2026, `backend/` + `src/hevy-adapter.js`); public sign-in
+activates once the backend is deployed, `src/config.js` is filled in, and
+Hevy's integration review clears (see `backend/README.md`).
+Submission window: 16 Dec 2026 – 17 Jan 2027.
 
 ## What it detects
 
@@ -75,7 +77,11 @@ oauth/callback.html OAuth landing page (never stores/displays the code)
 styles.css          dark, mobile-responsive
 src/analytics.js    pure deterministic analytics (no DOM, no network)
 src/demo-data.js    demo adapter: sample workouts in Hevy API shape
-src/hevy-adapter.js Hevy OAuth adapter STUB + integration plan
+src/hevy-adapter.js real Hevy OAuth adapter (authorize, exchange via backend,
+                    paginated workouts + templates, catalog mapping)
+src/config.js       public config: backend URL + client ID (never the secret)
+backend/worker.js   Cloudflare Worker token exchange (secret in env only)
+backend/README.md   phone-friendly deploy guide
 src/app.js          rendering (cards, SVG charts, evidence tables)
 test/analytics.test.js
 ```
@@ -96,12 +102,16 @@ From Hevy developer docs (verified 14 Dec 2026):
   `https://yasmeera.github.io/hevy-plateau-detective/oauth/callback.html`.
 - ✅ Connection verified against a real Hevy account through a secure
   connector: the workouts-count endpoint returned successfully.
-- ⏳ Remaining for public sign-in: Hevy **integration review** (the app is
-  in Development mode, usable by up to 10 test accounts) and a small
-  **token-exchange backend**, because exchanging the authorization code
-  needs the client secret, which must never ship in browser code. The
-  static callback page deliberately does not store, display, or forward
-  the code.
+- ✅ Token-exchange backend built (`backend/worker.js`, Cloudflare Worker):
+  secret from environment secrets only, CORS locked to the app origin,
+  refresh token deliberately never forwarded to the browser; the access
+  token lives in sessionStorage only. Adapter paginates
+  `GET /v1/workouts` (latest 300) + `/v1/exercise_templates` and maps
+  `primary_muscle_group` to push/pull/legs. Accounts with <8 workouts
+  keep the demo with an explanatory badge.
+- ⏳ Remaining for public sign-in: deploy the backend + fill
+  `src/config.js` (steps in `backend/README.md`), and Hevy
+  **integration review** (Development mode, up to 10 test accounts).
 - Authorize: `https://hevy.com/oauth/authorize?client_id=...&redirect_uri=...&state=...`
 - Exchange code server-side: `POST https://hevy.com/api/token`
   (bearer access token ~1 hour, refresh token available; the exchange
@@ -127,9 +137,10 @@ From Hevy developer docs (verified 14 Dec 2026):
       with empty/new Hevy accounts.
 - [ ] Hevy **integration review** — app is in Development mode (up to 10
       test accounts); review duration unknown, request it early.
-- [ ] Implement the token-exchange backend + real `hevyAdapter.getWorkouts()`
-      with pagination for public sign-in; keep demo mode as the
-      empty-account fallback.
+- [x] Implement the token-exchange backend + real adapter with pagination
+      (16 Dec 2026); demo mode kept as the empty-account fallback.
+- [ ] Deploy backend, fill `src/config.js`, test Connect with a second
+      Hevy account (judge simulation).
 - [ ] Re-verify competition rules before submitting: payout by
       international bank transfer in euro, eligibility verification terms,
       and confirm no ID/KYC upload appears anywhere in the submit flow.

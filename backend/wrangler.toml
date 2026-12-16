@@ -1,0 +1,12 @@
+name = "plateau-detective-token"
+main = "worker.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://yasmeera.github.io"
+
+# Secrets are NOT stored here. Set them in the Cloudflare dashboard
+# (Worker > Settings > Variables and Secrets) or with:
+#   wrangler secret put HEVY_CLIENT_ID
+#   wrangler secret put HEVY_CLIENT_SECRET

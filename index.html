@@ -23,11 +23,11 @@
     <p class="connect-note" id="connect-note" hidden>
       Our Hevy OAuth app is registered with read-only scopes (read-workout,
       read-routine, read-exercise) and the connection is verified against a
-      real account. Public sign-in opens once Hevy's integration review
-      clears and our token-exchange backend is live — exchanging the
-      authorization code needs the client secret, which must never ship in
-      browser code. Until then, explore the full analysis below on sample
-      data: it runs the exact same code your real history will.
+      real account. The token-exchange backend is built (the client secret
+      lives only in its environment, never in browser code); public sign-in
+      opens once it is deployed and Hevy's integration review clears.
+      Until then, explore the full analysis below on sample data: it runs
+      the exact same code your real history will.
     </p>
   </div>
 </header>
