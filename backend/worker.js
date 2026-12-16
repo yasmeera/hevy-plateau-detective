@@ -53,7 +53,11 @@ export default {
     if (url.pathname !== '/token' || request.method !== 'POST') {
       return json({ error: 'not_found' }, 404, allowedOrigin);
     }
-    if (!env.HEVY_CLIENT_ID || !env.HEVY_CLIENT_SECRET) {
+    // Trim: secrets pasted from a phone can carry a stray space/newline,
+    // which Hevy would reject as an invalid client.
+    const clientId = (env.HEVY_CLIENT_ID || '').trim();
+    const clientSecret = (env.HEVY_CLIENT_SECRET || '').trim();
+    if (!clientId || !clientSecret) {
       return json({ error: 'backend_not_configured' }, 500, allowedOrigin);
     }
 
@@ -76,8 +80,8 @@ export default {
         body: new URLSearchParams({
           grant_type: 'authorization_code',
           code,
-          client_id: env.HEVY_CLIENT_ID,
-          client_secret: env.HEVY_CLIENT_SECRET,
+          client_id: clientId,
+          client_secret: clientSecret,
         }),
       });
     } catch {

@@ -68,11 +68,12 @@
       'your workout history (read-only).';
     completeConnect(code, state)
       .then(() => { window.location.assign('../?connected=1'); })
-      .catch(() => {
+      .catch((err) => {
         title.textContent = 'Connection failed';
         detail.textContent = 'The approval could not be exchanged — it may ' +
           'have expired or already been used. Nothing was stored. Please ' +
-          'try Connect Hevy again from the home page.';
+          'try Connect Hevy again from the home page. (' +
+          String(err?.message || 'exchange_failed') + ')';
       });
   }
 </script>

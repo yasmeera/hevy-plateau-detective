@@ -46,8 +46,14 @@ export async function completeConnect(code, state) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
   });
-  if (!res.ok) throw new Error('exchange_failed');
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    // Surface only Hevy's error code (e.g. invalid_client) so a failed
+    // connect screenshot is diagnosable without digging through logs.
+    const detail = [data?.upstream_status, data?.upstream_error]
+      .filter(Boolean).join(' ');
+    throw new Error(detail ? `exchange_failed (${detail})` : 'exchange_failed');
+  }
   if (!data.access_token) throw new Error('exchange_failed');
   // Session-only storage: gone when the tab closes, never localStorage.
   sessionStorage.setItem(TOKEN_KEY, data.access_token);
