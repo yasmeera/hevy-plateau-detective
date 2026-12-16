@@ -27,7 +27,7 @@ export function startConnect() {
   if (!connectConfigured()) return false;
   const state = [...crypto.getRandomValues(new Uint8Array(16))]
     .map((b) => b.toString(16).padStart(2, '0')).join('');
-  sessionStorage.setItem(STATE_KEY, state);
+  localStorage.setItem(STATE_KEY, state);
   const url = new URL('https://hevy.com/oauth/authorize');
   url.searchParams.set('client_id', HEVY_CLIENT_ID);
   url.searchParams.set('redirect_uri', REDIRECT_URI);
@@ -38,8 +38,8 @@ export function startConnect() {
 
 /** Called by oauth/callback.html. Exchanges the code via the backend. */
 export async function completeConnect(code, state) {
-  const expected = sessionStorage.getItem(STATE_KEY);
-  sessionStorage.removeItem(STATE_KEY);
+  const expected = localStorage.getItem(STATE_KEY);
+  localStorage.removeItem(STATE_KEY);
   if (!expected || state !== expected) throw new Error('state_mismatch');
   const res = await fetch(`${BACKEND_URL.replace(/\/$/, '')}/token`, {
     method: 'POST',
