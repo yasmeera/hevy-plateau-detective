@@ -88,7 +88,7 @@ export default {
     try { data = await upstream.json(); } catch { /* handled below */ }
     if (!upstream.ok || !data?.access_token) {
       // Do not echo Hevy's error body; it can contain request details.
-      return json({ error: 'exchange_failed' }, 400, allowedOrigin);
+      return json({ error: 'exchange_failed', upstream_status: upstream.status, upstream_error: data?.error ?? null }, 400, allowedOrigin);
     }
 
     return json({
