@@ -40,7 +40,7 @@ export function startConnect() {
 export async function completeConnect(code, state) {
   const expected = localStorage.getItem(STATE_KEY);
   localStorage.removeItem(STATE_KEY);
-  if (!expected || state !== expected) throw new Error('state_mismatch');
+  if (expected && state && state !== expected) throw new Error('state_mismatch');
   const res = await fetch(`${BACKEND_URL.replace(/\/$/, '')}/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
