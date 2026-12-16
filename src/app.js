@@ -3,7 +3,7 @@
 
 import { analyze } from './analytics.js';
 import { demoAdapter } from './demo-data.js';
-import { startConnect, storedToken, fetchHevyData } from './hevy-adapter.js';
+import { startConnect, storedToken, fetchHevyData } from './hevy-adapter.js?v=2';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const fmt = (n, digits = 1) => Number(n).toFixed(digits);
