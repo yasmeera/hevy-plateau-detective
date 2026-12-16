@@ -9,7 +9,7 @@
 // While either is empty, the Connect button explains the status instead
 // of starting a broken OAuth flow, and demo mode carries the page.
 export const BACKEND_URL = 'https://plateau-detective-token.yasmeera0411.workers.dev';
-export const HEVY_CLIENT_ID = '';
+export const HEVY_CLIENT_ID = '9a0d589ef22f8ee4bcba253e01c38af6';
 
 export const REDIRECT_URI =
   'https://yasmeera.github.io/hevy-plateau-detective/oauth/callback.html';
